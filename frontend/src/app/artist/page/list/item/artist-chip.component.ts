@@ -21,6 +21,7 @@ export class ArtistChipComponent {
     const dialogRef = this.dialog.open(RemoveArtistDialogComponent, {
       data: this.artist().name,
       ariaLabel: `Remove ${this.artist().name}?`,
+      autoFocus: false,
     });
 
     dialogRef.afterClosed().subscribe((confirmed) => {
