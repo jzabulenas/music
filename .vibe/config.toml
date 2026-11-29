@@ -1,1 +1,2 @@
 default_agent = "auto-approve"
+cursor_blink = false
