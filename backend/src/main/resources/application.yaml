@@ -67,6 +67,13 @@ app:
 
 server:
   port: 8080
+  # Loopback by default: the app must only be reachable through the reverse proxy.
+  # Containers (see `docker-compose.e2e.yml`) opt out via `SERVER_ADDRESS=0.0.0.0`
+  # so published ports still reach the JVM inside the container.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  # Trust `X-Forwarded-*` headers from the reverse proxy, so requests are seen as
+  # secure (drives the `Secure` cookie flag) and client IPs appear in logs.
+  forward-headers-strategy: framework
   error:
     include-stacktrace: never
     include-message: never

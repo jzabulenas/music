@@ -12,6 +12,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.authentication.ott.GenerateOneTimeTokenFilter;
 import org.springframework.security.web.session.DisableEncodeUrlFilter;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.session.web.http.DefaultCookieSerializer;
@@ -33,10 +34,15 @@ class SecurityConfig {
   SecurityFilterChain securityFilterChain(
     HttpSecurity http,
     MagicLinkSuccessHandler magicLinkSuccessHandler,
-    SlidingSessionCookieFilter slidingSessionCookieFilter
+    SlidingSessionCookieFilter slidingSessionCookieFilter,
+    OttUsernameValidationFilter ottUsernameValidationFilter
   ) throws Exception {
     http
       .addFilterBefore(slidingSessionCookieFilter, DisableEncodeUrlFilter.class)
+      .addFilterBefore(
+        ottUsernameValidationFilter,
+        GenerateOneTimeTokenFilter.class
+      )
       .authorizeHttpRequests(auth ->
         auth
           .requestMatchers("/ott/generate", "/login/ott", "/error")
@@ -63,7 +69,11 @@ class SecurityConfig {
       .csrf(csrf ->
         csrf
           .spa()
-          .ignoringRequestMatchers("/ott/generate", "/login/ott", "/logout")
+          // `/ott/generate` and `/login/ott` carry their own proof: the single-use
+          // token itself. `/logout` needs no exemption - the SPA sends the
+          // `X-XSRF-TOKEN` header via Angular's built-in CSRF support, and keeping
+          // logout CSRF-protected prevents a hostile page from logging a user out.
+          .ignoringRequestMatchers("/ott/generate", "/login/ott")
       )
       .cors(cors -> cors.configurationSource(corsConfigurationSource()));
 
@@ -81,6 +91,15 @@ class SecurityConfig {
   ) {
     DefaultCookieSerializer serializer = new DefaultCookieSerializer();
     serializer.setCookieMaxAge((int) sessionTimeout.toSeconds());
+
+    // Without an explicit value no `SameSite` attribute is sent at all, so browsers
+    // pick their own default. `Lax` also matches the magic-link flow: the form POST
+    // to `/login/ott` originates from the app's own page, so the cookie is sent.
+    // The `Secure` attribute is deliberately not forced here: when unset, the
+    // serializer derives it from `request.isSecure()`, which becomes true behind
+    // Nginx once `X-Forwarded-Proto` is forwarded and
+    // `server.forward-headers-strategy` is set - while local HTTP runs stay unaffected.
+    serializer.setSameSite("Lax");
 
     return serializer;
   }

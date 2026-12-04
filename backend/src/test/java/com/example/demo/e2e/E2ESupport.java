@@ -43,10 +43,10 @@ class E2ESupport {
     return "t+" + UUID.randomUUID().toString().substring(0, 8) + "@x.com";
   }
 
-  // Drives the full magic-link flow via HTTP only.
-  // /ott/generate auto-creates the user, sends a real email to Mailpit,
-  // then we extract the token from Mailpit's REST API and consume it.
-  static RequestSpecification login(String email) {
+  // Drives the full magic-link flow via HTTP only, returning the assigned session id:
+  // /ott/generate sends a real email to Mailpit, then we extract the token from
+  // Mailpit's REST API and consume it.
+  static String sessionCookie(String email) {
     RestAssured.given()
       .baseUri(BASE_URL)
       .contentType(ContentType.URLENC)
@@ -93,11 +93,15 @@ class E2ESupport {
       .extract()
       .response();
 
+    return loginResp.cookie("SESSION");
+  }
+
+  static RequestSpecification login(String email) {
     String csrfToken = UUID.randomUUID().toString();
 
     return RestAssured.given()
       .baseUri(BASE_URL)
-      .cookie("SESSION", loginResp.cookie("SESSION"))
+      .cookie("SESSION", sessionCookie(email))
       .cookie("XSRF-TOKEN", csrfToken)
       .header("X-XSRF-TOKEN", csrfToken)
       .contentType(ContentType.JSON);
