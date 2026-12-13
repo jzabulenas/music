@@ -1,3 +1,8 @@
+## Design system
+
+- App must be built mobile-first
+  - New features must be built using mobile-first approach. When refactoring old code, this also has to be considered
+
 ## TypeScript Best Practices
 
 - Use strict type checking
