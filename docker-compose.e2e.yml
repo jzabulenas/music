@@ -31,7 +31,7 @@ services:
       MARIADB_USERNAME: music
       MARIADB_PASSWORD: music
       MAIL_HOST: mailpit
-      SPRING_AI_OPENAI_API_KEY: ${SPRING_AI_OPENAI_API_KEY}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY}
       APP_BASE_URL: http://localhost:4201
       APP_BACKEND_URL: http://localhost:8080
       CORS_ALLOWED_ORIGINS: http://localhost:4201

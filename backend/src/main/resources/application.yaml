@@ -45,11 +45,11 @@ spring:
     import: "optional:configtree:${CREDENTIALS_DIRECTORY}/"
 
   ai:
-    openai:
-      api-key: ${SPRING_AI_OPENAI_API_KEY}
+    mistralai:
+      api-key: ${MISTRAL_API_KEY}
       chat:
         options:
-          model: gpt-4o-mini
+          model: mistral-medium-latest
           temperature: 0.8
           # JSON mode guarantees the model returns valid JSON, so a malformed response
           # can never surface as a 500 to the client.
