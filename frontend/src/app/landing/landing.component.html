@@ -1,0 +1,39 @@
+<div class="landing">
+  <header class="hero">
+    <h1>MusicDiscover</h1>
+    <p class="tagline">
+      Tell us the artists you already like, and discover new ones you probably haven't heard of.
+    </p>
+    <a mat-flat-button [routerLink]="ctaTarget()" class="cta">{{ ctaLabel() }}</a>
+  </header>
+
+  <main>
+    <section aria-labelledby="features-heading">
+      <h2 id="features-heading">What you can do</h2>
+      <ul class="feature-grid">
+        @for (feature of features; track feature.title) {
+          <li class="feature-card">
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.description }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="how-it-works-heading">
+      <h2 id="how-it-works-heading">How it works</h2>
+      <ol class="step-list">
+        @for (step of steps; track step.title) {
+          <li class="step">
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.description }}</p>
+          </li>
+        }
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>MusicDiscover — find your next favorite artist.</p>
+  </footer>
+</div>
