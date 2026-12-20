@@ -9,5 +9,5 @@ export const authGuard: CanActivateFn = () => {
 
   return authService
     .fetchCurrentUser()
-    .pipe(map((user) => (user !== null ? true : router.createUrlTree(['/login']))));
+    .pipe(map((user) => (user !== null ? true : router.createUrlTree(['/']))));
 };

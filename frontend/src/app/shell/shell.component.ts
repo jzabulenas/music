@@ -17,7 +17,7 @@ export class ShellComponent {
 
   protected logout(): void {
     this.authService.logout().subscribe({
-      complete: () => this.router.navigateByUrl('/login'),
+      complete: () => this.router.navigateByUrl('/'),
     });
   }
 }
