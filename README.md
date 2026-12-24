@@ -68,20 +68,23 @@ docker-compose.e2e.yml  MariaDB + Mailpit + backend, for running the full stack 
 
 The backend is configured entirely via environment variables (see `backend/src/main/resources/application.yaml`):
 
-| Variable                          | Required | Default                   | Purpose                                          |
-| --------------------------------- | -------- | ------------------------- | ------------------------------------------------ |
-| `MISTRAL_API_KEY`                 | Yes      | -                         | Mistral API key used to generate recommendations |
-| `MARIADB_USERNAME`                | Yes      | -                         | Database username                                |
-| `MARIADB_PASSWORD`                | Yes      | -                         | Database password                                |
-| `MAIL_HOST`                       | No       | `localhost`               | SMTP host for sending magic-link emails          |
-| `MAIL_PORT`                       | No       | `1025`                    | SMTP port                                        |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` | No       | _(empty)_                 | SMTP credentials                                 |
-| `MAIL_AUTH`                       | No       | `false`                   | Whether SMTP requires auth                       |
-| `MAIL_STARTTLS`                   | No       | `false`                   | Whether to use STARTTLS                          |
-| `MAIL_FROM`                       | No       | `noreply@music-rec.local` | From-address for magic-link emails               |
-| `APP_BASE_URL`                    | No       | `http://localhost:4200`   | Frontend base URL, used to build magic-link URLs |
-| `APP_BACKEND_URL`                 | No       | `http://localhost:8080`   | Backend's own public URL                         |
-| `CORS_ALLOWED_ORIGINS`            | No       | `http://localhost:4200`   | Allowed CORS origin(s)                           |
+| Variable                            | Required | Default                   | Purpose                                                     |
+| ----------------------------------- | -------- | ------------------------- | ----------------------------------------------------------- |
+| `MISTRAL_API_KEY`                   | Yes      | -                         | Mistral API key used to generate recommendations            |
+| `MARIADB_USERNAME`                  | Yes      | -                         | Database username                                           |
+| `MARIADB_PASSWORD`                  | Yes      | -                         | Database password                                           |
+| `MAIL_HOST`                         | No       | `localhost`               | SMTP host for sending magic-link emails                     |
+| `MAIL_PORT`                         | No       | `1025`                    | SMTP port                                                   |
+| `MAIL_USERNAME` / `MAIL_PASSWORD`   | No       | _(empty)_                 | SMTP credentials                                            |
+| `MAIL_AUTH`                         | No       | `false`                   | Whether SMTP requires auth                                  |
+| `MAIL_STARTTLS`                     | No       | `false`                   | Whether to use STARTTLS                                     |
+| `MAIL_FROM`                         | No       | `noreply@music-rec.local` | From-address for magic-link emails                          |
+| `APP_BASE_URL`                      | No       | `http://localhost:4200`   | Frontend base URL, used to build magic-link URLs            |
+| `APP_BACKEND_URL`                   | No       | `http://localhost:8080`   | Backend's own public URL                                    |
+| `CORS_ALLOWED_ORIGINS`              | No       | `http://localhost:4200`   | Allowed CORS origin(s)                                      |
+| `RECOMMENDATION_DAILY_LIMIT`        | No       | `5`                       | Per-user generations per UTC day                            |
+| `RECOMMENDATION_GLOBAL_DAILY_LIMIT` | No       | `100`                     | Generations per UTC day across all users (cost safety net)  |
+| `OTT_COOLDOWN`                      | No       | `60s`                     | Minimum delay between magic-link requests per email address |
 
 By default the backend connects to `jdbc:mariadb://localhost:3306/music`. For local development without Docker, either point a local MariaDB instance at that database or use [Mailpit](https://github.com/axllent/mailpit) to catch magic-link emails when `MAIL_HOST`/`MAIL_PORT` aren't overridden - see [Running locally](#running-locally) for the Docker-based option.
 

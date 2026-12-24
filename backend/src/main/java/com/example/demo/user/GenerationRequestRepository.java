@@ -10,4 +10,6 @@ interface GenerationRequestRepository
     Long userId,
     Instant createdAt
   );
+
+  long countByCreatedAtGreaterThanEqual(Instant createdAt);
 }

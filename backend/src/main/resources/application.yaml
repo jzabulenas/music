@@ -62,8 +62,15 @@ app:
   mail-from: ${MAIL_FROM:noreply@music-rec.local}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  ott:
+    # Minimum delay between magic-link requests for the same email address.
+    # `0s` disables the cooldown.
+    cooldown: ${OTT_COOLDOWN:60s}
   recommendation:
     daily-limit: ${RECOMMENDATION_DAILY_LIMIT:5}
+    # Global cap on generations per UTC day across all users, admins included - a
+    # cost safety net for the AI API that minting extra accounts cannot multiply.
+    global-daily-limit: ${RECOMMENDATION_GLOBAL_DAILY_LIMIT:100}
 
 server:
   port: 8080

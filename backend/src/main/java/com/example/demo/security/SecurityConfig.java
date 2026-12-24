@@ -35,13 +35,22 @@ class SecurityConfig {
     HttpSecurity http,
     MagicLinkSuccessHandler magicLinkSuccessHandler,
     SlidingSessionCookieFilter slidingSessionCookieFilter,
-    OttUsernameValidationFilter ottUsernameValidationFilter
+    OttUsernameValidationFilter ottUsernameValidationFilter,
+    OttGenerationCooldownFilter ottGenerationCooldownFilter
   ) throws Exception {
     http
       .addFilterBefore(slidingSessionCookieFilter, DisableEncodeUrlFilter.class)
+      // Order on `/ott/generate` matters: validation rejects malformed addresses
+      // before the cooldown filter claims a slot for them, and both run before
+      // Spring Security generates the token. Anchoring each filter to the next one
+      // keeps the order explicit.
+      .addFilterBefore(
+        ottGenerationCooldownFilter,
+        GenerateOneTimeTokenFilter.class
+      )
       .addFilterBefore(
         ottUsernameValidationFilter,
-        GenerateOneTimeTokenFilter.class
+        OttGenerationCooldownFilter.class
       )
       .authorizeHttpRequests(auth ->
         auth

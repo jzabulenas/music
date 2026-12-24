@@ -4,6 +4,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.notNullValue;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -115,6 +116,79 @@ class AuthenticationE2ETest extends E2ESupport {
       .statusCode(200)
       .body("messages", hasSize(1))
       .body("messages[0].To[0].Address", equalTo(email));
+  }
+
+  @Test
+  void ottGenerate_withSameEmailInsideCooldown_returns429AndSendsNoSecondEmail() {
+    String email = uniqueEmail();
+
+    unauthenticated()
+      .contentType(ContentType.URLENC)
+      .formParam("username", email)
+      .post("/ott/generate")
+      .then()
+      .statusCode(200);
+
+    unauthenticated()
+      .contentType(ContentType.URLENC)
+      .formParam("username", email)
+      .post("/ott/generate")
+      .then()
+      .statusCode(429)
+      .header("Retry-After", notNullValue());
+
+    // The rejected request must not have sent a second email.
+    RestAssured.given()
+      .baseUri(MAILPIT_URL)
+      .queryParam("query", "to:" + email)
+      .get("/api/v1/search")
+      .then()
+      .statusCode(200)
+      .body("messages", hasSize(1));
+  }
+
+  @Test
+  void ottGenerate_withDifferentEmailInsideCooldown_sendsEmail() {
+    String firstEmail = uniqueEmail();
+    String secondEmail = uniqueEmail();
+
+    unauthenticated()
+      .contentType(ContentType.URLENC)
+      .formParam("username", firstEmail)
+      .post("/ott/generate")
+      .then()
+      .statusCode(200);
+
+    unauthenticated()
+      .contentType(ContentType.URLENC)
+      .formParam("username", secondEmail)
+      .post("/ott/generate")
+      .then()
+      .statusCode(200);
+
+    for (String email : new String[] { firstEmail, secondEmail }) {
+      RestAssured.given()
+        .baseUri(MAILPIT_URL)
+        .queryParam("query", "to:" + email)
+        .get("/api/v1/search")
+        .then()
+        .statusCode(200)
+        .body("messages", hasSize(1));
+    }
+  }
+
+  @Test
+  void ottGenerate_withRepeatedMalformedEmail_returns400Not429() {
+    // Validation runs before the cooldown filter, so a malformed address never
+    // claims a cooldown slot: repeating it keeps returning 400, not 429.
+    for (int i = 0; i < 2; i++) {
+      unauthenticated()
+        .contentType(ContentType.URLENC)
+        .formParam("username", "not-an-email")
+        .post("/ott/generate")
+        .then()
+        .statusCode(400);
+    }
   }
 
   @Test

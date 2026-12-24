@@ -35,6 +35,10 @@ services:
       APP_BASE_URL: http://localhost:4201
       APP_BACKEND_URL: http://localhost:8080
       CORS_ALLOWED_ORIGINS: http://localhost:4201
+      # High cap so generation rows accumulated across runs never trip it; the
+      # global-cap e2e test reaches it by inserting rows directly. Keep in sync
+      # with the default in `GenerationLimitE2ETest`.
+      RECOMMENDATION_GLOBAL_DAILY_LIMIT: 2000
     depends_on:
       mariadb:
         condition: service_healthy
