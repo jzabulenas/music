@@ -6,6 +6,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ArtistInputComponent } from './input/artist-input.component';
 import { ArtistListComponent } from './list/artist-list.component';
 import { ArtistService } from '../artist.service';
@@ -33,7 +34,13 @@ export class ArtistsPageComponent implements OnInit {
   protected onArtistAdded(name: string): void {
     this.error.set(null);
     this.artistService.add(name).subscribe({
-      error: () => this.error.set('Failed to add artist.'),
+      error: (httpError: HttpErrorResponse) => {
+        this.error.set(
+          httpError.status === 409
+            ? `'${name}' is already in your artists.`
+            : 'Failed to add artist.',
+        );
+      },
     });
   }
 

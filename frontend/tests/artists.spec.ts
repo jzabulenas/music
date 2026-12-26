@@ -47,11 +47,11 @@ test('submitting a blank name shows a validation error', async ({ page }) => {
   await expect(page.getByText('Artist name is required')).toBeVisible();
 });
 
-test('adding an artist that already exists shows an error', async ({ page }) => {
+test('adding an artist that already exists shows a specific error', async ({ page }) => {
   await addArtist(page, 'Radiohead');
   await addArtist(page, 'Radiohead');
 
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText("'Radiohead' is already in your artists.");
 });
 
 test('clicking the remove button opens a confirmation dialog without deleting the artist', async ({
