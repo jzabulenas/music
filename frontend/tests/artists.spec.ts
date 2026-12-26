@@ -17,6 +17,12 @@ test('artists page loads with an empty list initially', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Liked artists' })).not.toBeVisible();
 });
 
+test('artist name input asks mobile keyboards to capitalize each word', async ({ page }) => {
+  await page.goto('/app/artists');
+
+  await expect(page.getByLabel('Artist name')).toHaveAttribute('autocapitalize', 'words');
+});
+
 test('adding an artist shows it as a chip in the list', async ({ page }) => {
   await addArtist(page, 'Radiohead');
 
