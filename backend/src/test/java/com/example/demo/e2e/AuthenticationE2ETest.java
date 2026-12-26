@@ -96,10 +96,13 @@ class AuthenticationE2ETest extends E2ESupport {
 
   @Test
   void ottGenerate_with255CharacterEmail_sendsEmail() {
-    // 250 local-part characters + `@x.co` = exactly 255: the boundary the
-    // `one_time_tokens.username` column covers since V5. A valid email of this
-    // length must still receive its magic link.
-    String email = "a".repeat(250) + "@x.co";
+    // 8 random characters + 242 `a`s + `@x.co` = exactly 255: the boundary the
+    // `one_time_tokens.username` column covers since V5, so a valid email of
+    // this length must still receive its magic link. The random prefix keeps
+    // the address unique per run - Mailpit retains messages across runs and
+    // the search below asserts an exact count.
+    String email =
+      UUID.randomUUID().toString().substring(0, 8) + "a".repeat(242) + "@x.co";
 
     unauthenticated()
       .contentType(ContentType.URLENC)

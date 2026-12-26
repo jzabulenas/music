@@ -132,8 +132,13 @@ Open `http://localhost:4200`.
 **Backend** (from `backend/`):
 
 ```bash
+./mvnw test           # context smoke test (requires the Docker Compose stack running)
 ./mvnw test -Pe2e     # e2e tests (requires the Docker Compose stack running)
 ```
+
+`./mvnw test` boots the application context against the Compose stack's MariaDB
+(`localhost:3307`, `music`/`music` - the same defaults `E2ESupport` uses), so no
+datasource env vars are needed; `MISTRAL_API_KEY` must still be set.
 
 **Frontend** (from `frontend/`):
 
