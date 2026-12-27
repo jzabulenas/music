@@ -7,7 +7,9 @@ import io.restassured.specification.RequestSpecification;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Collections;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -152,6 +154,86 @@ class E2ESupport {
         .post("/api/v1/liked-artists")
         .then()
         .statusCode(201);
+    }
+  }
+
+  // Returns the id of an existing user (log in first - this lookup creates nothing).
+  static long findUserId(String email) {
+    try (
+      Connection connection = DriverManager.getConnection(
+        DB_URL,
+        DB_USERNAME,
+        DB_PASSWORD
+      );
+      PreparedStatement statement = connection.prepareStatement(
+        "SELECT id FROM users WHERE email = ?"
+      )
+    ) {
+      statement.setString(1, email);
+
+      try (ResultSet resultSet = statement.executeQuery()) {
+        if (!resultSet.next()) {
+          throw new AssertionError("No user found: " + email);
+        }
+
+        return resultSet.getLong(1);
+      }
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to look up user: " + email, e);
+    }
+  }
+
+  // Attributes `count` generation requests to the user, the way successful
+  // generations would. Used to push the global daily count to its cap without
+  // spending AI calls.
+  static void insertGenerationRequests(long userId, int count) {
+    if (count == 0) {
+      return;
+    }
+
+    String sql =
+      "INSERT INTO generation_requests (user_id) VALUES " +
+      String.join(", ", Collections.nCopies(count, "(?)"));
+
+    try (
+      Connection connection = DriverManager.getConnection(
+        DB_URL,
+        DB_USERNAME,
+        DB_PASSWORD
+      );
+      PreparedStatement statement = connection.prepareStatement(sql)
+    ) {
+      for (int i = 1; i <= count; i++) {
+        statement.setLong(i, userId);
+      }
+
+      statement.executeUpdate();
+    } catch (SQLException e) {
+      throw new IllegalStateException(
+        "Failed to insert generation requests",
+        e
+      );
+    }
+  }
+
+  static void deleteGenerationRequests(long userId) {
+    try (
+      Connection connection = DriverManager.getConnection(
+        DB_URL,
+        DB_USERNAME,
+        DB_PASSWORD
+      );
+      PreparedStatement statement = connection.prepareStatement(
+        "DELETE FROM generation_requests WHERE user_id = ?"
+      )
+    ) {
+      statement.setLong(1, userId);
+      statement.executeUpdate();
+    } catch (SQLException e) {
+      throw new IllegalStateException(
+        "Failed to delete generation requests",
+        e
+      );
     }
   }
 }
